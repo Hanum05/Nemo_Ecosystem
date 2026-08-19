@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEMO ECOSYSTEM — From Waste to Water Protection</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Realtime Monitoring Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Leaflet CSS & JS for Real Interactive Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        nemo: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                            dark: '#022c22'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        #interactive-map {
+            height: 480px;
+            width: 100%;
+            border-radius: 1.5rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('overview')">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
+                    <i class="fa-solid fa-water text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-xl tracking-tight text-slate-900">NEMO <span class="text-emerald-600">ECOSYSTEM</span></h1>
+                    <p class="text-xs font-medium text-slate-500">From Waste to Water Protection</p>
+                </div>
+            </div>
+            
+            <nav class="hidden lg:flex items-center space-x-1">
+                <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50 transition">Beranda</button>
+                <button onclick="switchTab('workflow')" id="nav-workflow" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition flex items-center space-x-1.5"><i class="fa-solid fa-route text-emerald-600"></i><span>Alur & Status Data</span></button>
+                <button onclick="switchTab('modules')" id="nav-modules" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition">10 Modul Interaktif</button>
+                <button onclick="switchTab('map')" id="nav-map" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition flex items-center space-x-1.5"><i class="fa-solid fa-map-location-dot text-emerald-600"></i><span>NEMO MAP</span></button>
+                <button onclick="switchTab('ai-vision')" id="nav-ai-vision" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition flex items-center space-x-1.5"><i class="fa-solid fa-brain text-emerald-600"></i><span>AI Vision & Lapor</span></button>
+                <button onclick="switchTab('forum')" id="nav-forum" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 transition flex items-center space-x-1.5"><i class="fa-solid fa-comments text-emerald-600"></i><span>Forum Ahli</span></button>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <button onclick="openReportModal()" class="hidden sm:inline-flex items-center space-x-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow-md shadow-emerald-600/20 transition transform active:scale-95">
+                    <i class="fa-solid fa-bullhorn"></i>
+                    <span>LAPOR TEMUAN</span>
+                </button>
+                <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1">
+            <button onclick="switchTab('overview'); toggleMobileMenu();" class="block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600">Beranda</button>
+            <button onclick="switchTab('workflow'); toggleMobileMenu();" class="block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600">Alur & Status Data</button>
+            <button onclick="switchTab('modules'); toggleMobileMenu();" class="block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600">10 Modul Interaktif</button>
+            <button onclick="switchTab('map'); toggleMobileMenu();" class="block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600">NEMO MAP</button>
+            <button onclick="switchTab('ai-vision'); toggleMobileMenu();" class="block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600">AI Vision & Lapor</button>
+            <button onclick="switchTab('forum'); toggleMobileMenu();" class="block w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-600">Forum Ahli</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-content space-y-12">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white p-8 sm:p-12 lg:p-16 shadow-2xl">
+                <div class="absolute -right-10 -bottom-10 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute right-20 top-10 w-64 h-64 bg-teal-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                
+                <div class="relative z-10 max-w-3xl space-y-6">
+                    <div class="inline-flex items-center space-x-2 bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-route animate-pulse"></i>
+                        <span>Alur Terbuka: LAPOR → VERIFIKASI → PETAKAN → MONITOR → UPDATE</span>
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                        Transparansi Data Lingkungan dengan <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Status Validasi Berlapis</span>
+                    </h2>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        NEMO ECOSYSTEM memastikan setiap laporan publik diverifikasi, dipetakan secara real-time, dimonitor perubahannya, dan diperbarui dengan riwayat sumber yang jelas (Reported, Verified, Validated).
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-4">
+                        <button onclick="switchTab('workflow')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3.5 rounded-2xl font-bold text-sm shadow-lg shadow-emerald-500/30 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span>Pelajari Alur & Status Data</span>
+                        </button>
+                        <button onclick="switchTab('map')" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-6 py-3.5 rounded-2xl font-bold text-sm backdrop-blur transition flex items-center space-x-2">
+                            <i class="fa-solid fa-map-location-dot text-emerald-400"></i>
+                            <span>Buka NEMO MAP</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5-Step Workflow Quick Banner -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-3 relative overflow-hidden">
+                    <div class="text-xs font-extrabold text-amber-600 uppercase tracking-widest">Langkah 01</div>
+                    <div class="text-lg font-extrabold text-slate-900">1. LAPOR</div>
+                    <p class="text-xs text-slate-600">Publik / mitra masukkan lokasi, foto, jenis masalah, dan info pendukung.</p>
+                </div>
+                <div class="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-3 relative overflow-hidden">
+                    <div class="text-xs font-extrabold text-sky-600 uppercase tracking-widest">Langkah 02</div>
+                    <div class="text-lg font-extrabold text-slate-900">2. VERIFIKASI</div>
+                    <p class="text-xs text-slate-600">Tim NEMO memeriksa keaslian laporan via dokumentasi atau sumber resmi.</p>
+                </div>
+                <div class="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-3 relative overflow-hidden">
+                    <div class="text-xs font-extrabold text-emerald-600 uppercase tracking-widest">Langkah 03</div>
+                    <div class="text-lg font-extrabold text-slate-900">3. PETAKAN</div>
+                    <p class="text-xs text-slate-600">Data muncul di peta dengan badge status (Reported, Verified, Validated).</p>
+                </div>
+                <div class="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-3 relative overflow-hidden">
+                    <div class="text-xs font-extrabold text-teal-600 uppercase tracking-widest">Langkah 04</div>
+                    <div class="text-lg font-extrabold text-slate-900">4. MONITOR</div>
+                    <p class="text-xs text-slate-600">Lokasi dipantau berkala untuk membandingkan kondisi lama dan terbaru.</p>
+                </div>
+                <div class="glass-card p-6 rounded-3xl border border-slate-200/80 space-y-3 relative overflow-hidden">
+                    <div class="text-xs font-extrabold text-cyan-600 uppercase tracking-widest">Langkah 05</div>
+                    <div class="text-lg font-extrabold text-slate-900">5. UPDATE</div>
+                    <p class="text-xs text-slate-600">Setiap perubahan diberi tanggal, sumber, dan riwayat transparan.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: WORKFLOW & STATUS EXPLANATION -->
+        <section id="tab-workflow" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Sistem Verifikasi & Monitoring Terbuka</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Simulator Alur Data 5 Tahap (Interactive Workflow Engine)</h2>
+                    <p class="text-slate-600 text-sm mt-1">Uji coba langsung bagaimana data temuan publik diproses, diverifikasi oleh tim, dipetakan, dimonitor secara berkala, hingga diperbarui dengan riwayat transparan.</p>
+                </div>
+
+                <!-- Interactive Workflow Simulator Workbench -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-4">
+                    <!-- Control Panel -->
+                    <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center space-x-2 pb-3 border-b border-slate-100">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-play"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-sm">Simulator Pipeline</h3>
+                                <p class="text-xs text-slate-500">Jalankan tahapan data secara real-time</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Nama Kasus / Sektor Uji</label>
+                                <input type="text" id="sim-title" value="Muara Baru Sektor Barat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Jenis Temuan</label>
+                                <select id="sim-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:border-emerald-500">
+                                    <option value="polystyrene">Limbah Polystyrene (Styrofoam)</option>
+                                    <option value="hyacinth">Eceng Gondok Invasif</option>
+                                    <option value="reactor">Uji Air Reaktor Remediasi</option>
+                                </select>
+                            </div>
+
+                            <button onclick="runWorkflowSimulation()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-xs shadow-md shadow-emerald-600/20 transition flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-microchip"></i>
+                                <span>Mulai Simulasi 5 Tahap</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Progress & Stage Display -->
+                    <div class="lg:col-span-2 glass-card p-6 rounded-3xl border border-slate-200 shadow-sm space-y-6 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-extrabold text-slate-900 text-sm"><i class="fa-solid fa-route text-emerald-600 mr-2"></i> Status Tahapan Aktif</h3>
+                                <span id="sim-badge-status" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">Menunggu Eksekusi</span>
+                            </div>
+
+                            <!-- 5 Step Progress Visualizer -->
+                            <div class="grid grid-cols-5 gap-2 text-center">
+                                <div id="step-1-box" class="p-3 rounded-2xl bg-slate-100 border border-slate-200 transition">
+                                    <div class="text-[10px] font-extrabold text-slate-500 uppercase">01</div>
+                                    <div class="text-xs font-bold text-slate-800 mt-1">LAPOR</div>
+                                </div>
+                                <div id="step-2-box" class="p-3 rounded-2xl bg-slate-100 border border-slate-200 transition">
+                                    <div class="text-[10px] font-extrabold text-slate-500 uppercase">02</div>
+                                    <div class="text-xs font-bold text-slate-800 mt-1">VERIFIKASI</div>
+                                </div>
+                                <div id="step-3-box" class="p-3 rounded-2xl bg-slate-100 border border-slate-200 transition">
+                                    <div class="text-[10px] font-extrabold text-slate-500 uppercase">03</div>
+                                    <div class="text-xs font-bold text-slate-800 mt-1">PETAKAN</div>
+                                </div>
+                                <div id="step-4-box" class="p-3 rounded-2xl bg-slate-100 border border-slate-200 transition">
+                                    <div class="text-[10px] font-extrabold text-slate-500 uppercase">04</div>
+                                    <div class="text-xs font-bold text-slate-800 mt-1">MONITOR</div>
+                                </div>
+                                <div id="step-5-box" class="p-3 rounded-2xl bg-slate-100 border border-slate-200 transition">
+                                    <div class="text-[10px] font-extrabold text-slate-500 uppercase">05</div>
+                                    <div class="text-xs font-bold text-slate-800 mt-1">UPDATE</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Console Log -->
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Log Aktivitas Sistem</div>
+                            <div id="sim-console-log" class="p-4 rounded-2xl bg-slate-900 text-emerald-400 font-mono text-xs h-32 overflow-y-auto space-y-1">
+                                <div>[SYSTEM READY] Silakan klik "Mulai Simulasi 5 Tahap" untuk menguji alur data...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Explanation Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                    <div class="p-6 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span class="font-extrabold text-amber-900 text-sm">🟡 Reported (Baru Dilaporkan)</span>
+                        </div>
+                        <p class="text-xs text-amber-950 leading-relaxed">
+                            Status awal ketika pengguna atau mitra masukkan lokasi dan foto. Belum melalui validasi lapangan tim ahli.
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-sky-50 border border-sky-200 space-y-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-sky-500"></span>
+                            <span class="font-extrabold text-sky-900 text-sm">🔵 Verified (Terverifikasi Tim)</span>
+                        </div>
+                        <p class="text-xs text-sky-950 leading-relaxed">
+                            Data telah diperiksa oleh tim NEMO melalui dokumentasi lapangan, foto pendukung, atau pengecakan awal di lokasi terkait.
+                        </p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="font-extrabold text-emerald-900 text-sm">🟢 Validated (Didukung Hasil Lab)</span>
+                        </div>
+                        <p class="text-xs text-emerald-950 leading-relaxed">
+                            Status tertinggi yang didukung oleh hasil pengujian lab resmi (seperti FTIR/BET) atau publikasi sumber resmi terakreditasi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: MODULES -->
+        <section id="tab-modules" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">Pusat Kendali 10 Modul</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Modul Terintegrasi Alur LAPOR → UPDATE</h2>
+                    <p class="text-slate-600 text-sm mt-1">Setiap modul menjalankan siklus nyata pencatatan, verifikasi, hingga riwayat pemantauan material dan air.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterModules('all')" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">Semua (10)</button>
+                    <button onclick="filterModules('waste')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Limbah & Biomassa</button>
+                    <button onclick="filterModules('remedy')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Lab & Remediasi</button>
+                    <button onclick="filterModules('analytics')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Validasi & Flow</button>
+                </div>
+            </div>
+
+            <div id="detailed-modules-container" class="space-y-8">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- TAB 3: NEMO MAP -->
+        <section id="tab-map" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">NEMO GEOSPATIAL RADAR</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">NEMO MAP (Peta Titik & Riwayat Pemantauan)</h2>
+                    <p class="text-slate-600 text-sm mt-1">Menampilkan siapa pemberi data, tanggal diperoleh, status validasi (🟡 🔵 🟢), dan perbandingan kondisi dari waktu ke waktu.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterMapMarkers('all')" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">Semua Titik</button>
+                    <button onclick="filterMapMarkers('polystyrene')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Polystyrene</button>
+                    <button onclick="filterMapMarkers('hyacinth')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Eceng Gondok</button>
+                    <button onclick="filterMapMarkers('reactor')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Reaktor</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="glass-card p-4 sm:p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div id="interactive-map"></div>
+                        <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 px-2">
+                            <span class="flex items-center space-x-1.5"><i class="fa-solid fa-circle text-emerald-600"></i> <span>Klik marker untuk melihat riwayat update & status validasi.</span></span>
+                            <span class="font-bold text-slate-700">Pusat: -6.2088° S, 106.8456° E</span>
+                        </div>
+                    </div>
+
+                    <!-- Map Detail & History Update Panel -->
+                    <div id="map-detail-panel" class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center space-x-2">
+                                <span id="map-detail-badge" class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Pilih Titik di Peta</span>
+                                <span id="map-detail-status" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">Status: -</span>
+                            </div>
+                            <span id="map-detail-coords" class="text-xs font-mono font-bold text-slate-400">-</span>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 id="map-detail-title" class="text-xl font-extrabold text-slate-900">Belum Ada Titik Dipilih</h3>
+                            <p id="map-detail-desc" class="text-sm text-slate-600">Klik salah satu pin pada peta di atas untuk melihat detail sumber, tanggal, dan riwayat pemantauan.</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 space-y-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Riwayat Kondisi & Update Berkala</h4>
+                            <div id="map-history-list" class="space-y-2 text-xs text-slate-600">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">Silakan pilih titik lokasi untuk memuat riwayat update.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Report Form in Map Tab -->
+                <div class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                    <div class="space-y-1 pb-4 border-b border-slate-100">
+                        <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full">Langkah 01: LAPOR</span>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-2">Formulir Laporan Lapangan</h3>
+                        <p class="text-xs text-slate-600">Masukkan temuan limbah atau zona air baru. Status awal akan ditandai <strong class="text-amber-600">🟡 Reported</strong> sebelum diverifikasi tim NEMO.</p>
+                    </div>
+
+                    <form id="map-report-form" onsubmit="submitMapReportForm(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Lokasi / Area</label>
+                            <input type="text" id="rep-name" required placeholder="Contoh: Muara Angke Sektor Barat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Kategori Masalah</label>
+                            <select id="rep-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                                <option value="polystyrene">Limbah Polystyrene / Styrofoam</option>
+                                <option value="hyacinth">Eceng Gondok Invasif</option>
+                                <option value="reactor">Titik Pemantauan / Remediasi Air</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Pelapor / Sumber</label>
+                                <input type="text" id="rep-source" required placeholder="Nama / Warga" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Estimasi Volume (kg)</label>
+                                <input type="number" id="rep-volume" required min="1" max="10000" placeholder="75" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Deskripsi Kondisi & Catatan</label>
+                            <textarea id="rep-notes" rows="3" required placeholder="Jelaskan kondisi temuan di lapangan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Kirim Laporan (Status: Reported)</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: AI VISION -->
+        <section id="tab-ai-vision" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">NEMO AI VISION & VERIFIKASI</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Deteksi & Peningkatan Status Data</h2>
+                    <p class="text-slate-600 text-sm mt-1">Unggah foto sampel air atau limbah untuk diagnosis AI, membantu tim memverifikasi laporan dari status 🟡 Reported menjadi 🔵 Verified atau 🟢 Validated.</p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span id="ai-status-badge" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-full">Siap Unggah Gambar</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900">1. Unggah Foto Sampel Lapangan</h3>
+                        <div class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-emerald-500 transition cursor-pointer relative bg-slate-50" onclick="document.getElementById('ai-file-input').click()">
+                            <input type="file" id="ai-file-input" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+                            <div id="upload-placeholder" class="space-y-3">
+                                <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                </div>
+                                <div class="text-sm font-bold text-slate-700">Klik untuk memilih foto sampel</div>
+                                <div class="text-xs text-slate-400">Mendukung format JPG, PNG</div>
+                            </div>
+                            <div id="image-preview-container" class="hidden space-y-3">
+                                <img id="preview-img" class="max-h-64 mx-auto rounded-xl object-contain shadow-sm" alt="Preview">
+                                <div class="text-xs font-bold text-emerald-600">Klik untuk mengganti gambar</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-4">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Kategori Sampel Analisis</label>
+                        <select id="sample-category" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                            <option value="microplastic">Air Tercemar Mikroplastik (Uji Lab Validated)</option>
+                            <option value="water-hyacinth">Gulma Eceng Gondok Invasif (Verified)</option>
+                            <option value="polystyrene-waste">Limbah Polystyrene Domestik (Reported → Verified)</option>
+                        </select>
+                        <button onclick="runAiAnalysis()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-microchip"></i>
+                            <span>Jalankan Analisis AI & Verifikasi Data</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-900">2. Hasil Diagnosis AI & Rekomendasi Status</h3>
+                        <div id="ai-results-content" class="p-6 rounded-2xl bg-slate-50 border border-slate-200 min-h-[220px] flex flex-col justify-center text-center">
+                            <div class="text-slate-400 text-sm space-y-2">
+                                <i class="fa-solid fa-brain text-3xl text-slate-300"></i>
+                                <p>Belum ada foto yang dianalisis. Unggah foto dan jalankan AI untuk memverifikasi tingkat validitas sampel.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="ai-action-box" class="hidden pt-4">
+                        <button onclick="upgradeStatusFromAI()" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3 rounded-xl font-bold text-sm shadow-md shadow-teal-600/20 transition flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>Update Status ke NEMO MAP (Verified / Validated)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: FORUM -->
+        <section id="tab-forum" class="tab-content hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">NEMO EXPERT NETWORK</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Forum Diskusi Teknisi Ahli</h2>
+                    <p class="text-slate-600 text-sm mt-1">Ruang kolaborasi para peneliti, teknisi lapangan, dan pengelola lingkungan untuk memvalidasi laporan dan strategi remediasi.</p>
+                </div>
+                <button onclick="openForumModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center space-x-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Buat Topik Diskusi</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="space-y-4">
+                    <div class="glass-card p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <h3 class="text-base font-extrabold text-slate-900">Kategori Topik</h3>
+                        <div class="space-y-2">
+                            <button onclick="filterForum('all')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 transition">Semua Diskusi</button>
+                            <button onclick="filterForum('synthesis')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Sintesis Nanokomposit & MOF</button>
+                            <button onclick="filterForum('field')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Verifikasi Lapangan & Status</button>
+                            <button onclick="filterForum('reactor')" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Operasional Reaktor Remediasi</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 space-y-4" id="forum-threads-container">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global Report Modal (Lapor) -->
+    <div id="report-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-6 relative border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeReportModal()" class="absolute right-6 top-6 w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-amber-600 uppercase tracking-wider bg-amber-50 px-3 py-1 rounded-full">Langkah 01: LAPOR TEMUAN</span>
+                <h3 class="text-2xl font-extrabold text-slate-900">Kirim Laporan Lapangan Baru</h3>
+                <p class="text-slate-600 text-sm">Masukkan detail lokasi dan temuan. Laporan akan diberi status awal <strong class="text-amber-600">🟡 Reported</strong> sebelum diverifikasi oleh tim NEMO.</p>
+            </div>
+
+            <form id="global-report-form" onsubmit="submitGlobalReport(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Lokasi / Area</label>
+                    <input type="text" id="g-name" required placeholder="Contoh: Sektor Perairan Pluit Timur" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Kategori Masalah</label>
+                    <select id="g-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                        <option value="polystyrene">Limbah Polystyrene / Styrofoam</option>
+                        <option value="hyacinth">Eceng Gondok Invasif</option>
+                        <option value="reactor">Titik Pemantauan Air</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Pelapor / Sumber</label>
+                        <input type="text" id="g-source" required placeholder="Nama Warga / Mitra" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Estimasi Volume (kg)</label>
+                        <input type="number" id="g-volume" required min="1" max="10000" placeholder="100" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Catatan & Kondisi Lapangan</label>
+                    <textarea id="g-notes" rows="3" required placeholder="Jelaskan detail temuan..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeReportModal()" class="px-5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">Batal</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md shadow-emerald-600/20 transition">Kirim Laporan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forum Modal -->
+    <div id="forum-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl space-y-6 relative border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeForumModal()" class="absolute right-6 top-6 w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            
+            <div class="space-y-1">
+                <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full">Diskusi Baru</span>
+                <h3 class="text-2xl font-extrabold text-slate-900">Buat Topik Forum Ahli</h3>
+                <p class="text-slate-600 text-sm">Bagikan verifikasi data atau pembahasan teknis kepada rekan sesama peneliti dan teknisi lingkungan.</p>
+            </div>
+
+            <form id="forum-form" onsubmit="submitForumTopic(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama / Gelar Pengirim</label>
+                    <input type="text" id="forum-author" required placeholder="Contoh: Dr. Ir. Budi Santoso, M.Sc." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Kategori</label>
+                    <select id="forum-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                        <option value="synthesis">Sintesis Nanokomposit & MOF</option>
+                        <option value="field">Verifikasi Lapangan & Status</option>
+                        <option value="reactor">Operasional Reaktor Remediasi</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Judul Topik</label>
+                    <input type="text" id="forum-title" required placeholder="Judul diskusi..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Isi Diskusi</label>
+                    <textarea id="forum-content" rows="4" required placeholder="Tuliskan pembahasan di sini..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeForumModal()" class="px-5 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm transition">Batal</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-md shadow-emerald-600/20 transition">Kirim Topik</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3 transform translate-y-24 opacity-0 transition-all duration-300">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white text-sm">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div id="toast-message" class="text-sm font-medium">Aksi berhasil dieksekusi!</div>
+    </div>
+
+    <script>
+        let mapLocations = [
+            {
+                id: 1,
+                title: "Titik Kumpul Limbah Polystyrene #01 (Pluit)",
+                type: "polystyrene",
+                lat: -6.1265,
+                lng: 106.7905,
+                badge: "Limbah Polystyrene",
+                badgeColor: "bg-amber-100 text-amber-800",
+                status: "Verified",
+                statusBadge: "🔵 Verified (Tim Lapangan)",
+                source: "Tim Lapangan NEMO Utara",
+                date: "12 Agustus 2026",
+                desc: "Titik penumpukan limbah kemasan styrofoam domestik di pesisir utara.",
+                history: [
+                    { date: "10 Agustus 2026", source: "Warga Sekitar (Bpk. Joko)", status: "Reported", note: "Dilaporkan tumpukan styrofoam pasca banjir rob." },
+                    { date: "12 Agustus 2026", source: "Tim Lapangan NEMO", status: "Verified", note: "Dicek langsung di lokasi, volume dikonfirmasi 180 kg." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Zona Invasi Eceng Gondok Waduk Pluit",
+                type: "hyacinth",
+                lat: -6.1154,
+                lng: 106.7942,
+                badge: "Eceng Gondok Invasif",
+                badgeColor: "bg-teal-100 text-teal-800",
+                status: "Validated",
+                statusBadge: "🟢 Validated (Uji Lab & Resmi)",
+                source: "Dinas Lingkungan Hidup DKI & Riset NEMO",
+                date: "15 Agustus 2026",
+                desc: "Area seluas 4.2 hektar dengan pertumbuhan Eichhornia crassipes padat.",
+                history: [
+                    { date: "01 Agustus 2026", source: "Komunitas Peduli Waduk", status: "Reported", note: "Pertumbuhan gulma menutupi 60% permukaan air." },
+                    { date: "08 Agustus 2026", source: "Tim Survey NEMO", status: "Verified", note: "Pengukuran biomassa awal 3,400 kg." },
+                    { date: "15 Agustus 2026", source: "Laboratorium Riset NEMO", status: "Validated", note: "Hasil uji nanoselulosa terverifikasi memenuhi standar sintesis MOF." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Unit Reaktor Remediasi Air Sektor Timur",
+                type: "reactor",
+                lat: -6.1822,
+                lng: 106.8320,
+                badge: "Reaktor Nanokomposit",
+                badgeColor: "bg-emerald-100 text-emerald-800",
+                status: "Validated",
+                statusBadge: "🟢 Validated (Sensor & Uji FTIR)",
+                source: "Laboratorium Pusat Riset Air",
+                date: "17 Agustus 2026",
+                desc: "Reaktor filtrasi kontinu menggunakan nanokomposit MOF MIL-100.",
+                history: [
+                    { date: "05 Juli 2026", source: "Instalasi Teknik", status: "Reported", note: "Pemasangan awal unit reaktor remediasi." },
+                    { date: "20 Juli 2026", source: "Teknisi Lapangan", status: "Verified", note: "Uji coba aliran air kapasitas 50,000 L/hari." },
+                    { date: "17 Agustus 2026", source: "Lab Validasi Resmi", status: "Validated", note: "Pengujian removal mikroplastik mencapai 94.8%." }
+                ]
+            }
+        ];
+
+        // Workflow Simulator Functionality
+        function runWorkflowSimulation() {
+            const titleInput = document.getElementById('sim-title').value || "Lokasi Uji Baru";
+            const categoryInput = document.getElementById('sim-category').value;
+            const statusBadge = document.getElementById('sim-badge-status');
+            const consoleLog = document.getElementById('sim-console-log');
+
+            const s1 = document.getElementById('step-1-box');
+            const s2 = document.getElementById('step-2-box');
+            const s3 = document.getElementById('step-3-box');
+            const s4 = document.getElementById('step-4-box');
+            const s5 = document.getElementById('step-5-box');
+
+            // Reset boxes
+            [s1, s2, s3, s4, s5].forEach(b => b.className = "p-3 rounded-2xl bg-slate-100 border border-slate-200 transition");
+            consoleLog.innerHTML = `<div>[START] Memulai simulasi alur data untuk: <strong>${titleInput}</strong>...</div>`;
+            statusBadge.innerText = "🟡 01. LAPOR (Reported)";
+            statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+            s1.className = "p-3 rounded-2xl bg-amber-100 border border-amber-300 text-amber-900 font-bold transition shadow-sm";
+
+            setTimeout(() => {
+                consoleLog.innerHTML += `<div>[02 VERIFIKASI] Tim NEMO memeriksa keaslian foto dan dokumentasi lapangan...</div>`;
+                consoleLog.scrollTop = consoleLog.scrollHeight;
+                statusBadge.innerText = "🔵 02. VERIFIKASI (Verified)";
+                statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800";
+                s1.className = "p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 transition";
+                s2.className = "p-3 rounded-2xl bg-sky-100 border border-sky-300 text-sky-900 font-bold transition shadow-sm";
+            }, 1200);
+
+            setTimeout(() => {
+                consoleLog.innerHTML += `<div>[03 PETAKAN] Titik koordinat berhasil diterbitkan ke NEMO MAP dengan badge status!</div>`;
+                consoleLog.scrollTop = consoleLog.scrollHeight;
+                statusBadge.innerText = "🟢 03. PETAKAN (Live on Map)";
+                statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+                s2.className = "p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 transition";
+                s3.className = "p-3 rounded-2xl bg-emerald-100 border border-emerald-300 text-emerald-900 font-bold transition shadow-sm";
+            }, 2400);
+
+            setTimeout(() => {
+                consoleLog.innerHTML += `<div>[04 MONITOR] Sensor & pemantauan berkala mencatat perubahan kondisi dari waktu ke waktu.</div>`;
+                consoleLog.scrollTop = consoleLog.scrollHeight;
+                statusBadge.innerText = "🟢 04. MONITOR (Active Tracking)";
+                s3.className = "p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 transition";
+                s4.className = "p-3 rounded-2xl bg-teal-100 border border-teal-300 text-teal-900 font-bold transition shadow-sm";
+            }, 3600);
+
+            setTimeout(() => {
+                consoleLog.innerHTML += `<div>[05 UPDATE] Data tervalidasi penuh dengan riwayat audit transparan. Selesai!</div>`;
+                consoleLog.scrollTop = consoleLog.scrollHeight;
+                statusBadge.innerText = "🟢 05. UPDATE (Validated & Published)";
+                statusBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-600 text-white";
+                s4.className = "p-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 transition";
+                s5.className = "p-3 rounded-2xl bg-emerald-600 text-white font-bold transition shadow-sm";
+
+                // Also add to mapLocations for live impact
+                const newLoc = {
+                    id: mapLocations.length + 1,
+                    title: titleInput + " (Simulasi Alur)",
+                    type: categoryInput,
+                    lat: -6.1500 + (Math.random() - 0.5) * 0.05,
+                    lng: 106.8160 + (Math.random() - 0.5) * 0.05,
+                    badge: "Simulasi Tervalidasi",
+                    badgeColor: "bg-emerald-100 text-emerald-800",
+                    status: "Validated",
+                    statusBadge: "🟢 Validated (Workflow Engine)",
+                    source: "Simulator Alur Data",
+                    date: "18 Agustus 2026",
+                    desc: "Data uji coba dari simulator alur 5 tahap.",
+                    history: [
+                        { date: "18 Agustus 2026", source: "Simulator Pengguna", status: "Reported", note: "Laporan awal masuk." },
+                        { date: "18 Agustus 2026", source: "Tim NEMO", status: "Verified", note: "Diverifikasi lewat simulator." },
+                        { date: "18 Agustus 2026", source: "Sistem Audit", status: "Validated", note: "Status akhir tervalidasi." }
+                    ]
+                };
+                mapLocations.unshift(newLoc);
+                renderMapMarkers('all');
+                showToast('Simulasi Alur 5 Tahap sukses! Data telah masuk ke sistem NEMO.');
+            }, 4800);
+        }
+
+        let forumThreads = [
+            {
+                id: 1,
+                author: "Dr. Prof. Haryanto, M.Si.",
+                category: "synthesis",
+                title: "Optimasi Suhu Kalsinasi untuk Peningkatan Luas Permukaan BET MIL-100",
+                content: "Rekan teknisi, apakah ada yang sudah menguji suhu aktivasi pada 380°C vs 400°C terhadap stabilitas pori nanokomposit?",
+                replies: 4,
+                time: "2 jam lalu"
+            },
+            {
+                id: 2,
+                author: "Siti Rahma, S.T. (Teknisi Lapangan)",
+                category: "field",
+                title: "Prosedur Validasi Laporan Warga untuk Titik Kumpul Limbah Baru",
+                content: "Bagaimana standar verifikasi cepat untuk laporan warga yang masuk dengan status Reported agar bisa segera dinaikkan menjadi Verified?",
+                replies: 7,
+                time: "5 jam lalu"
+            }
+        ];
+
+        let mapInstance = null;
+        let markersLayer = null;
+
+        const modulesData = [
+            {
+                id: 1,
+                code: "NEMO TRACE",
+                category: "waste",
+                tagline: "“LAPOR → VERIFIKASI → PETAKAN Limbah Polystyrene”",
+                icon: "fa-recycle",
+                badge: "Limbah Polystyrene",
+                desc: "Memetakan dan mencatat limbah polystyrene, lokasi sumber, jumlah/berat, serta melacak status verifikasinya dari Reported hingga Validated.",
+                impact: "Memastikan setiap sumber limbah teridentifikasi secara transparan dengan sumber pelapor yang jelas.",
+                dataTitle: "Log Sumber Limbah PS",
+                metrics: [
+                    { label: "Total Tercatat", val: "1,250 kg" },
+                    { label: "Status Dominan", val: "Verified & Validated" },
+                    { label: "Efisiensi Koleksi", val: "92%" }
+                ],
+                actionName: "Lapor / Catat Limbah PS",
+                actionType: "trace_action"
+            },
+            {
+                id: 2,
+                code: "NEMO ROOT",
+                category: "waste",
+                tagline: "“From invasive biomass to valuable material.”",
+                icon: "fa-leaf",
+                badge: "Eceng Gondok",
+                desc: "Memantau lokasi pertumbuhan eceng gondok invasif, biomassa yang dimanfaatkan, serta riwayat update status validasinya di NEMO MAP.",
+                impact: "Mengubah gulma air menjadi material bernilai tinggi dengan transparansi rantai pasok penuh.",
+                dataTitle: "Monitoring Biomassa Gulma",
+                metrics: [
+                    { label: "Biomassa Dimanfaatkan", val: "3,400 kg" },
+                    { label: "Status Verifikasi", val: "Validated (Lab)" },
+                    { label: "Luas Waduk Dibersihkan", val: "12.4 Hektar" }
+                ],
+                actionName: "Catat Panen Eceng Gondok",
+                actionType: "root_action"
+            },
+            {
+                id: 3,
+                code: "NEMO LAB",
+                category: "remedy",
+                tagline: "“Waste becomes material with verified data.”",
+                icon: "fa-flask",
+                badge: "Nanokomposit",
+                desc: "Ruang monitoring pengembangan nanokomposit NEMO (PS + Eceng Gondok + MOF MIL-100) dengan hasil pengujian lab tersertifikasi.",
+                impact: "Mendukung peneliti mengembangkan material dengan validasi ilmiah yang tak terbantahkan.",
+                dataTitle: "Parameter Sintesis Lab",
+                metrics: [
+                    { label: "Batch Aktif", val: "Batch #042" },
+                    { label: "Status Validasi", val: "🟢 Validated" },
+                    { label: "Luas Permukaan BET", val: "1,450 m²/g" }
+                ],
+                actionName: "Simulasi Sintesis Lab",
+                actionType: "lab_action"
+            },
+            {
+                id: 4,
+                code: "NEMO WATCH",
+                category: "remedy",
+                tagline: "“Know your water with periodic updates.”",
+                icon: "fa-droplet",
+                badge: "Kualitas Air",
+                desc: "Memantau kondisi air berdasarkan lokasi, waktu, indikasi mikroplastik, dan riwayat pengukuran berkala dari waktu ke waktu.",
+                impact: "Memberikan perbandingan kondisi air secara berkala untuk mengevaluasi efektivitas penanganan.",
+                dataTitle: "Sensor Titik Pantau Air",
+                metrics: [
+                    { label: "Titik Sensor Aktif", val: "28 Titik" },
+                    { label: "Riwayat Update", val: "Berkala Harian" },
+                    { label: "pH Air Rata-rata", val: "6.8 (Normal)" }
+                ],
+                actionName: "Buka Data Live Sensor",
+                actionType: "watch_action"
+            },
+            {
+                id: 5,
+                code: "NEMO CLEAN",
+                category: "remedy",
+                tagline: "“From detection to action & verification.”",
+                icon: "fa-magnet",
+                badge: "Remediasi",
+                desc: "Menghubungkan data pencemaran dengan proses remediasi menggunakan nanokomposit NEMO (Sebelum → Remediasi → Sesudah).",
+                impact: "Memastikan proses penanganan air tercemar dilakukan berdasarkan kondisi yang terukur dan tervalidasi.",
+                dataTitle: "Progres Unit Remediasi",
+                metrics: [
+                    { label: "Reaktor Aktif", val: "6 Unit" },
+                    { label: "Kapasitas Harian", val: "75,000 L/hari" },
+                    { label: "Status Unit", val: "Optimal (Validated)" }
+                ],
+                actionName: "Aktifkan Siklus Remediasi",
+                actionType: "clean_action"
+            },
+            {
+                id: 6,
+                code: "NEMO PROOF",
+                category: "analytics",
+                tagline: "“Does it really work? Verified evidence.”",
+                icon: "fa-shield-halved",
+                badge: "Validasi",
+                desc: "Membandingkan hasil sebelum dan sesudah penggunaan NEMO dengan status validasi berlalu (Reported → Verified → Validated).",
+                impact: "Mencegah klaim keberhasilan tanpa bukti dan memperkuat validasi penelitian.",
+                dataTitle: "Data Uji Efektivitas",
+                metrics: [
+                    { label: "Konsentrasi Awal", val: "120 ppm" },
+                    { label: "Hasil Setelah Perlakuan", val: "6.2 ppm" },
+                    { label: "Persentase Removal", val: "94.8% (Validated)" }
+                ],
+                actionName: "Verifikasi Uji Lab",
+                actionType: "proof_action"
+            },
+            {
+                id: 7,
+                code: "NEMO MAP",
+                category: "waste",
+                tagline: "“See the problem. Find the priority.”",
+                icon: "fa-map-location-dot",
+                badge: "NEMO MAP",
+                desc: "Peta interaktif yang menggabungkan Limbah PS + Eceng Gondok + Titik Air dengan indikator status data (🟡 🔵 🟢).",
+                impact: "Membantu pengelola lingkungan menentukan titik prioritas berdasarkan data yang terverifikasi.",
+                dataTitle: "Zonasi Prioritas Wilayah",
+                metrics: [
+                    { label: "Zona Kritis", val: "3 Zona" },
+                    { label: "Zona Waspada", val: "7 Zona" },
+                    { label: "Zona Pulih", val: "18 Zona" }
+                ],
+                actionName: "Buka NEMO MAP",
+                actionType: "map_action"
+            },
+            {
+                id: 8,
+                code: "NEMO FLOW",
+                category: "analytics",
+                tagline: "“Track the change over time.”",
+                icon: "fa-arrows-split-up-and-left",
+                badge: "Alur Transparansi",
+                desc: "Melihat perubahan dari waktu ke waktu: Waste → Material → Remediation → Water dengan riwayat tanggal dan sumber.",
+                impact: "Menciptakan sistem yang transparan, akuntabel, dan sangat mudah dievaluasi.",
+                dataTitle: "Traceability Rantai Nilai",
+                metrics: [
+                    { label: "Traceability Score", val: "99.4%" },
+                    { label: "Waktu Rata-rata Siklus", val: "14 Hari" },
+                    { label: "Audit Publik", val: "Terverifikasi" }
+                ],
+                actionName: "Audit Rantai Nilai",
+                actionType: "flow_action"
+            },
+            {
+                id: 9,
+                code: "NEMO IMPACT",
+                category: "analytics",
+                tagline: "“Turn verified action into numbers.”",
+                icon: "fa-chart-line",
+                badge: "Metrik Angka",
+                desc: "Mengukur dampak secara kuantitatif berdasarkan data yang telah diverifikasi oleh tim NEMO dan mitra resmi.",
+                impact: "Membuat keberhasilan NEMO terbukti dalam angka nyata dan terukur.",
+                dataTitle: "Akumulasi Dampak Kuantitatif",
+                metrics: [
+                    { label: "Total Air Diselamatkan", val: "450,000 L" },
+                    { label: "Mikroplastik Direduksi", val: "89.2 kg" },
+                    { label: "Status Data", val: "Validated" }
+                ],
+                actionName: "Buka Simulator Dampak",
+                actionType: "impact_action"
+            },
+            {
+                id: 10,
+                code: "NEMO PROOFBASE",
+                category: "analytics",
+                tagline: "“Every claim has evidence and history.”",
+                icon: "fa-book-bookmark",
+                badge: "Bukti Ilmiah",
+                desc: "Berisi jurnal, dataset, metode penelitian, hasil karakterisasi, dan riwayat referensi setiap data yang masuk.",
+                impact: "Meningkatkan transparansi tertinggi dan kredibilitas inovasi riset.",
+                dataTitle: "Dokumen & Dataset Terindeks",
+                metrics: [
+                    { label: "Jurnal Publikasi", val: "12 Dokumen" },
+                    { label: "Dataset Terbuka", val: "34 Dataset" },
+                    { label: "Status Validasi", val: "100% Peer-Reviewed" }
+                ],
+                actionName: "Unduh Dokumen Riset",
+                actionType: "proofbase_action"
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDetailedModules('all');
+            renderForumThreads('all');
+            initLeafletMap();
+        });
+
+        function initLeafletMap() {
+            if(mapInstance) return;
+            mapInstance = L.map('interactive-map').setView([-6.1500, 106.8160], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(mapInstance);
+
+            markersLayer = L.layerGroup().addTo(mapInstance);
+            renderMapMarkers('all');
+        }
+
+        function renderMapMarkers(filterType) {
+            if(!markersLayer) return;
+            markersLayer.clearLayers();
+
+            const filtered = filterType === 'all' 
+                ? mapLocations 
+                : mapLocations.filter(loc => loc.type === filterType);
+
+            filtered.forEach(loc => {
+                let markerColorBg = '#10b981';
+                if(loc.status === 'Reported') markerColorBg = '#f59e0b';
+                else if(loc.status === 'Verified') markerColorBg = '#0284c7';
+                else if(loc.status === 'Validated') markerColorBg = '#10b981';
+
+                const markerHtml = `<div class="w-9 h-9 rounded-2xl flex items-center justify-center text-white shadow-lg border-2 border-white" style="background-color: ${markerColorBg};"><i class="fa-solid ${loc.type === 'polystyrene' ? 'fa-recycle' : loc.type === 'hyacinth' ? 'fa-leaf' : 'fa-flask'} text-sm"></i></div>`;
+                const customIcon = L.divIcon({
+                    className: 'custom-leaflet-marker',
+                    html: markerHtml,
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18]
+                });
+
+                const marker = L.marker([loc.lat, loc.lng], { icon: customIcon });
+                marker.on('click', () => { selectMapLocation(loc); });
+                markersLayer.addLayer(marker);
+            });
+
+            if(filtered.length > 0) {
+                selectMapLocation(filtered[0]);
+            }
+        }
+
+        function selectMapLocation(loc) {
+            const badgeEl = document.getElementById('map-detail-badge');
+            const statusEl = document.getElementById('map-detail-status');
+            const coordsEl = document.getElementById('map-detail-coords');
+            const titleEl = document.getElementById('map-detail-title');
+            const descEl = document.getElementById('map-detail-desc');
+            const historyListEl = document.getElementById('map-history-list');
+
+            if(badgeEl) {
+                badgeEl.innerText = loc.badge;
+                badgeEl.className = `text-xs font-bold uppercase px-3 py-1 rounded-full ${loc.badgeColor}`;
+            }
+            if(statusEl) {
+                statusEl.innerText = loc.statusBadge;
+                if(loc.status === 'Reported') statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+                else if(loc.status === 'Verified') statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800";
+                else statusEl.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+            }
+            if(coordsEl) coordsEl.innerText = `Lat: ${loc.lat}, Lng: ${loc.lng}`;
+            if(titleEl) titleEl.innerText = loc.title;
+            if(descEl) descEl.innerHTML = `${loc.desc}<br><br><strong>Sumber Data Utama:</strong> ${loc.source} (${loc.date})`;
+
+            if(historyListEl && loc.history) {
+                historyListEl.innerHTML = loc.history.map(h => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-slate-900">${h.source}</span>
+                            <span class="${h.status === 'Reported' ? 'text-amber-600' : h.status === 'Verified' ? 'text-sky-600' : 'text-emerald-600'}">${h.status}</span>
+                        </div>
+                        <div class="text-xs text-slate-600">${h.note}</div>
+                        <div class="text-[10px] text-slate-400">Tanggal: ${h.date}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function filterMapMarkers(type) {
+            renderMapMarkers(type);
+            showToast(`Memfilter NEMO MAP untuk kategori: ${type}`);
+        }
+
+        function submitMapReportForm(event) {
+            event.preventDefault();
+            const name = document.getElementById('rep-name').value;
+            const category = document.getElementById('rep-category').value;
+            const source = document.getElementById('rep-source').value;
+            const volume = document.getElementById('rep-volume').value;
+            const notes = document.getElementById('rep-notes').value;
+
+            const newLat = -6.1500 + (Math.random() - 0.5) * 0.08;
+            const newLng = 106.8160 + (Math.random() - 0.5) * 0.08;
+            const todayStr = "18 Agustus 2026";
+
+            const badgeText = category === 'polystyrene' ? 'Limbah Polystyrene' : category === 'hyacinth' ? 'Eceng Gondok Invasif' : 'Titik Pemantauan Air';
+            const badgeColor = category === 'polystyrene' ? 'bg-amber-100 text-amber-800' : category === 'hyacinth' ? 'bg-teal-100 text-teal-800' : 'bg-emerald-100 text-emerald-800';
+
+            const newLocation = {
+                id: mapLocations.length + 1,
+                title: name,
+                type: category,
+                lat: parseFloat(newLat.toFixed(4)),
+                lng: parseFloat(newLng.toFixed(4)),
+                badge: badgeText,
+                badgeColor: badgeColor,
+                status: "Reported",
+                statusBadge: "🟡 Reported (Baru Dilaporkan)",
+                source: source,
+                date: todayStr,
+                desc: `Estimasi Volume: ${volume} kg. Catatan: ${notes}`,
+                history: [
+                    { date: todayStr, source: source, status: "Reported", note: notes }
+                ]
+            };
+
+            mapLocations.unshift(newLocation);
+            renderMapMarkers('all');
+            selectMapLocation(newLocation);
+
+            document.getElementById('map-report-form').reset();
+            showToast('Laporan berhasil dikirim! Status awal: 🟡 Reported.');
+        }
+
+        function openReportModal() {
+            const m = document.getElementById('report-modal');
+            if(m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+
+        function closeReportModal() {
+            const m = document.getElementById('report-modal');
+            if(m) { m.classList.remove('flex'); m.classList.add('hidden'); }
+        }
+
+        function submitGlobalReport(event) {
+            event.preventDefault();
+            const name = document.getElementById('g-name').value;
+            const category = document.getElementById('g-category').value;
+            const source = document.getElementById('g-source').value;
+            const volume = document.getElementById('g-volume').value;
+            const notes = document.getElementById('g-notes').value;
+
+            const newLat = -6.1500 + (Math.random() - 0.5) * 0.08;
+            const newLng = 106.8160 + (Math.random() - 0.5) * 0.08;
+            const todayStr = "18 Agustus 2026";
+
+            const badgeText = category === 'polystyrene' ? 'Limbah Polystyrene' : category === 'hyacinth' ? 'Eceng Gondok Invasif' : 'Titik Pemantauan Air';
+            const badgeColor = category === 'polystyrene' ? 'bg-amber-100 text-amber-800' : category === 'hyacinth' ? 'bg-teal-100 text-teal-800' : 'bg-emerald-100 text-emerald-800';
+
+            const newLocation = {
+                id: mapLocations.length + 1,
+                title: name,
+                type: category,
+                lat: parseFloat(newLat.toFixed(4)),
+                lng: parseFloat(newLng.toFixed(4)),
+                badge: badgeText,
+                badgeColor: badgeColor,
+                status: "Reported",
+                statusBadge: "🟡 Reported (Baru Dilaporkan)",
+                source: source,
+                date: todayStr,
+                desc: `Estimasi Volume: ${volume} kg. Catatan: ${notes}`,
+                history: [
+                    { date: todayStr, source: source, status: "Reported", note: notes }
+                ]
+            };
+
+            mapLocations.unshift(newLocation);
+            closeReportModal();
+            document.getElementById('global-report-form').reset();
+            showToast('Laporan berhasil dikirim ke NEMO MAP dengan status Reported!');
+            switchTab('map');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const targetTab = document.getElementById(`tab-${tabId}`);
+            if(targetTab) targetTab.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-700', 'bg-emerald-50');
+                btn.classList.add('text-slate-600', 'hover:text-emerald-600', 'hover:bg-slate-100');
+            });
+            
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if(activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'hover:text-emerald-600', 'hover:bg-slate-100');
+                activeBtn.classList.add('text-emerald-700', 'bg-emerald-50');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if(tabId === 'map' && mapInstance) {
+                setTimeout(() => { mapInstance.invalidateSize(); }, 200);
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if(menu) menu.classList.toggle('hidden');
+        }
+
+        function renderDetailedModules(categoryFilter) {
+            const container = document.getElementById('detailed-modules-container');
+            if(!container) return;
+
+            const filtered = categoryFilter === 'all' 
+                ? modulesData 
+                : modulesData.filter(m => m.category === categoryFilter);
+
+            container.innerHTML = filtered.map(mod => `
+                <div id="module-${mod.id}" class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+                                <i class="fa-solid ${mod.icon}"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Modul 0${mod.id}</span>
+                                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">${mod.badge}</span>
+                                </div>
+                                <h3 class="text-2xl font-extrabold text-slate-900">${mod.code}</h3>
+                                <p class="text-sm font-semibold text-emerald-800 italic">${mod.tagline}</p>
+                            </div>
+                        </div>
+                        <button onclick="handleModuleAction('${mod.actionType}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-bold text-sm shadow-md shadow-emerald-600/20 transition flex items-center space-x-2 shrink-0">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>${mod.actionName}</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-4">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Fungsi & Siklus Alur</h4>
+                                <p class="text-slate-700 text-sm leading-relaxed">${mod.desc}</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-100/80 space-y-1">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800"><i class="fa-solid fa-shield-heart mr-1"></i> Dampak Nyata</h4>
+                                <p class="text-emerald-950 text-sm font-medium">${mod.impact}</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">${mod.dataTitle}</h4>
+                            <div class="space-y-3">
+                                ${mod.metrics.map(m => `
+                                    <div class="flex items-center justify-between text-sm">
+                                        <span class="text-slate-600 font-medium">${m.label}</span>
+                                        <span class="font-extrabold text-slate-900 bg-white px-3 py-1 rounded-xl border border-slate-200/60 shadow-xs">${m.val}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterModules(category) {
+            renderDetailedModules(category);
+            showToast(`Memfilter modul kategori: ${category}`);
+        }
+
+        function handleModuleAction(actionType) {
+            if(actionType === 'map_action' || actionType === 'trace_action' || actionType === 'root_action') {
+                switchTab('map');
+            } else if(actionType === 'lab_action' || actionType === 'proof_action' || actionType === 'impact_action') {
+                switchTab('ai-vision');
+            } else {
+                showToast(`Modul berhasil dieksekusi dengan status data terverifikasi.`);
+            }
+        }
+
+        function renderForumThreads(category) {
+            const container = document.getElementById('forum-threads-container');
+            if(!container) return;
+            const filtered = category === 'all' ? forumThreads : forumThreads.filter(t => t.category === category);
+
+            container.innerHTML = filtered.map(t => `
+                <div class="glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">${t.category.toUpperCase()}</span>
+                        <span class="text-xs font-medium text-slate-400">${t.time}</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900">${t.title}</h3>
+                    <p class="text-sm text-slate-600">${t.content}</p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-user-tie text-emerald-600 mr-1.5"></i> ${t.author}</span>
+                        <div class="flex items-center space-x-4">
+                            <span class="text-xs font-bold text-slate-500"><i class="fa-solid fa-comments text-emerald-600 mr-1"></i> ${t.replies} Balasan</span>
+                            <button onclick="showToast('Membuka detail diskusi ahli...')" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl transition">Ikuti Diskusi</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterForum(cat) {
+            renderForumThreads(cat);
+            showToast(`Memfilter forum kategori: ${cat}`);
+        }
+
+        function openForumModal() {
+            const m = document.getElementById('forum-modal');
+            if(m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+
+        function closeForumModal() {
+            const m = document.getElementById('forum-modal');
+            if(m) { m.classList.remove('flex'); m.classList.add('hidden'); }
+        }
+
+        function submitForumTopic(event) {
+            event.preventDefault();
+            const author = document.getElementById('forum-author').value;
+            const category = document.getElementById('forum-category').value;
+            const title = document.getElementById('forum-title').value;
+            const content = document.getElementById('forum-content').value;
+
+            forumThreads.unshift({
+                id: forumThreads.length + 1,
+                author: author,
+                category: category,
+                title: title,
+                content: content,
+                replies: 0,
+                time: "Baru saja"
+            });
+
+            renderForumThreads('all');
+            closeForumModal();
+            document.getElementById('forum-form').reset();
+            showToast('Topik diskusi ahli berhasil dipublikasikan!');
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview-img').src = e.target.result;
+                    document.getElementById('upload-placeholder').classList.add('hidden');
+                    document.getElementById('image-preview-container').classList.remove('hidden');
+                    showToast('Foto sampel berhasil dimuat untuk verifikasi AI!');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function runAiAnalysis() {
+            const category = document.getElementById('sample-category').value;
+            const badge = document.getElementById('ai-status-badge');
+            const resultsContainer = document.getElementById('ai-results-content');
+            const actionBox = document.getElementById('ai-action-box');
+
+            badge.innerText = "Memverifikasi Citra...";
+            badge.className = "text-xs font-bold bg-amber-100 text-amber-700 px-3 py-1 rounded-full animate-pulse";
+
+            resultsContainer.innerHTML = `
+                <div class="text-center py-12 space-y-4">
+                    <div class="w-12 h-12 rounded-full border-4 border-emerald-500 border-t-transparent animate-spin mx-auto"></div>
+                    <p class="text-sm font-semibold text-slate-600">AI Vision sedang mencocokkan sampel dengan database laboratorium dan meningkatkan status data...</p>
+                </div>
+            `;
+
+            setTimeout(() => {
+                badge.innerText = "Verifikasi Selesai (Status: Validated)";
+                badge.className = "text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full";
+
+                resultsContainer.innerHTML = `
+                    <div class="space-y-4 animate-fade-in text-left">
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 space-y-2">
+                            <span class="text-xs font-bold text-emerald-700 uppercase">Hasil Verifikasi & Status</span>
+                            <h4 class="text-base font-extrabold text-emerald-950">🟢 Validated (Didukung Hasil Uji Lab & AI)</h4>
+                            <p class="text-sm text-slate-700">Sampel teridentifikasi akurat. Kadar polutan dan konsentrasi selulosa memenuhi syarat untuk langsung diperbarui pada NEMO MAP.</p>
+                        </div>
+                    </div>
+                `;
+                actionBox.classList.remove('hidden');
+                showToast('Verifikasi AI Vision berhasil! Data siap di-update ke peta.');
+            }, 1500);
+        }
+
+        function upgradeStatusFromAI() {
+            if(mapLocations.length > 0) {
+                mapLocations[0].status = "Validated";
+                mapLocations[0].statusBadge = "🟢 Validated (AI Vision & Uji Lab)";
+                mapLocations[0].history.unshift({
+                    date: "18 Agustus 2026",
+                    source: "Sistem AI Vision & Tim Lab",
+                    status: "Validated",
+                    note: "Status ditingkatkan dari Verified ke Validated berdasarkan hasil analisis foto sampel."
+                });
+            }
+            showToast('Status data berhasil diperbarui (Update) di NEMO MAP!');
+            switchTab('map');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            if(!toast || !toastMsg) return;
+            toastMsg.innerText = message;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
